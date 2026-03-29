@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Résidence MALO · 10 Rue du Cimetière · Heisdorf</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold-l:#e8d08a;--gold-d:#9a7a2a;
+  --bg:#07080f;--bg2:#0d0e1a;
+  --text:#e8e4d8;--text2:#9b9280;
+  --white:#fff;--red:#e05252;--green:#52c07a;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold-d)}
+
+/* ── FULL-PAGE SCROLL ── */
+html,body{height:100%;overflow:hidden}
+#app{
+  height:100vh;overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+}
+.page{
+  height:100vh;width:100%;
+  scroll-snap-align:start;
+  overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 48px;
+  background:rgba(7,8,15,0.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(201,168,76,0.10);
+}
+.nav-logo{font-family:'Georgia',serif;font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--gold)}
+.nav-links{display:flex;gap:28px}
+.nav-links a{
+  font-family:'Georgia',serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text2);text-decoration:none;transition:color .25s;
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{
+  font-family:'Georgia',serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  background:var(--gold);color:var(--bg);padding:8px 20px;text-decoration:none;transition:background .25s;
+}
+.nav-cta:hover{background:var(--gold-l)}
+
+/* ── TYPOGRAPHY ── */
+body{font-family:'Georgia',serif;background:var(--bg);color:var(--text)}
+.eyebrow{
+  font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:12px;margin-bottom:10px;
+}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--gold);flex-shrink:0}
+h2{font-size:clamp(22px,2.8vw,36px);font-weight:300;color:var(--white);line-height:1.15;margin-bottom:8px}
+h2 em{color:var(--gold);font-style:normal}
+.gline{width:44px;height:2px;background:var(--gold);margin:12px 0 20px}
+p.sub{font-size:13.5px;color:var(--text2);line-height:1.75}
+.c{max-width:1200px;margin:0 auto;padding:0 48px;width:100%}
+
+/* ── BUTTONS ── */
+.btn-g{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold);color:var(--bg);border:none;
+  font-family:'Georgia',serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  padding:13px 26px;text-decoration:none;cursor:pointer;transition:all .25s;
+}
+.btn-g:hover{background:var(--gold-l);transform:translateX(3px)}
+.btn-o{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(201,168,76,.35);color:var(--gold);background:transparent;
+  font-family:'Georgia',serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  padding:13px 26px;text-decoration:none;cursor:pointer;transition:all .25s;
+}
+.btn-o:hover{border-color:var(--gold);background:rgba(201,168,76,.07)}
+
+/* ══════════════════════════════════════════
+   PAGE 1 · HERO GALLERY
+══════════════════════════════════════════ */
+#hero{background:#000}
+.gtrack{display:flex;height:100%;transition:transform .9s cubic-bezier(.77,0,.18,1)}
+.gslide{min-width:100%;height:100%;position:relative;flex-shrink:0}
+.gslide img{width:100%;height:100%;object-fit:cover;transition:transform 12s linear}
+.gslide.on img{transform:scale(1.06)}
+.hovl{position:absolute;inset:0;background:linear-gradient(135deg,rgba(7,8,15,.85) 0%,rgba(7,8,15,.35) 55%,rgba(7,8,15,.65) 100%)}
+.hero-body{position:absolute;bottom:0;left:0;padding:0 0 72px 80px;z-index:2;max-width:600px}
+.hero-ey{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.hero-ey::before{content:'';width:36px;height:1px;background:var(--gold)}
+h1{font-size:clamp(36px,5vw,62px);font-weight:300;color:var(--white);line-height:1.08;margin-bottom:10px;letter-spacing:-.5px}
+h1 em{color:var(--gold);font-style:normal}
+.hero-addr{font-size:12px;color:var(--text2);letter-spacing:1.5px;margin-bottom:8px}
+.hero-price{font-size:clamp(32px,4vw,52px);color:var(--white);font-weight:300;letter-spacing:1px;margin-bottom:28px}
+.hero-price sup{font-size:.5em;color:var(--gold);letter-spacing:3px;vertical-align:.65em}
+.brow{display:flex;gap:12px;flex-wrap:wrap}
+/* gallery controls */
+.garr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;background:rgba(7,8,15,.45);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:20px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px);transition:all .25s}
+.garr:hover{background:rgba(201,168,76,.15)}
+.garr.lft{left:18px}.garr.rgt{right:18px}
+.gdots{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px}
+.gdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .25s}
+.gdot.on{background:var(--gold);transform:scale(1.4)}
+
+/* ══════════════════════════════════════════
+   PAGE 2 · PROPERTY DETAILS
+══════════════════════════════════════════ */
+#property{background:var(--bg);padding-top:56px}
+.prop-wrap{display:flex;flex:1;align-items:stretch;gap:0;height:calc(100vh - 56px)}
+.prop-photos{flex:0 0 46%;position:relative;overflow:hidden}
+.prop-photos img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.prop-photos-mini{position:absolute;bottom:0;left:0;right:0;display:flex;gap:3px;padding:3px;background:rgba(7,8,15,.5);z-index:2}
+.prop-mini-img{flex:1;aspect-ratio:4/3;object-fit:cover;cursor:pointer;opacity:.7;transition:opacity .2s}
+.prop-mini-img:hover,.prop-mini-img.on{opacity:1}
+.prop-en{position:absolute;top:16px;left:16px;background:var(--gold);color:var(--bg);font-size:9px;letter-spacing:3px;padding:6px 13px;text-transform:uppercase;font-weight:bold;z-index:2}
+.prop-yr{position:absolute;top:16px;right:16px;border:1px solid var(--gold);color:var(--gold);background:rgba(7,8,15,.7);font-size:9px;letter-spacing:3px;padding:6px 13px;text-transform:uppercase;z-index:2}
+.prop-info{flex:1;padding:32px 44px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.spec-g{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(201,168,76,.1);margin:16px 0}
+.sp{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid rgba(201,168,76,.07);font-size:12.5px}
+.sp:nth-child(odd){border-right:1px solid rgba(201,168,76,.07)}
+.sp:nth-last-child(-n+2){border-bottom:none}
+.sp-k{color:var(--text2)}.sp-v{color:var(--white)}
+/* weighted surface note */
+.surf-note{font-size:11px;color:var(--text2);padding:8px 14px;background:rgba(201,168,76,.05);border-left:2px solid var(--gold);margin-bottom:12px;line-height:1.6}
+.surf-note strong{color:var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(201,168,76,.2);color:var(--text2);padding:5px 10px}
+
+/* ══════════════════════════════════════════
+   PAGE 3 · VIRTUAL TOUR
+══════════════════════════════════════════ */
+#virtual{background:var(--bg2);padding-top:56px}
+.vt-head{padding:20px 48px 14px;display:flex;align-items:center;gap:24px;flex-shrink:0}
+.vt-title{flex:1}
+.mp-frame{flex:1;margin:0 48px 16px;position:relative;border:1px solid rgba(201,168,76,.15);overflow:hidden;border-radius:2px}
+.mp-frame iframe{width:100%;height:100%;border:none;display:block}
+.mp-cap{text-align:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);padding-bottom:12px}
+.mp-cap a{color:var(--gold);text-decoration:none}
+
+/* ══════════════════════════════════════════
+   PAGE 4 · PATRIMOINE BUILDER
+══════════════════════════════════════════ */
+#patrimoine{background:var(--bg);padding-top:56px}
+.pat-layout{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+.pat-left{padding:28px 32px 20px 48px;border-right:1px solid rgba(201,168,76,.08);overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.pat-right{padding:28px 48px 20px 32px;display:flex;flex-direction:column;gap:14px;overflow:hidden;justify-content:center}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:linear-gradient(90deg,var(--gold) var(--pct,50%),rgba(255,255,255,.1) var(--pct,50%));outline:none;cursor:pointer;margin-top:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--gold);border:2px solid var(--bg);border-radius:50%}
+.slbls{display:flex;justify-content:space-between;font-size:9px;color:var(--text2);margin-top:4px}
+.fl{display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:7px}
+/* drivers */
+.driver{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.driver:last-child{border-bottom:none}
+.drv-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.drv-body{}
+.drv-title{font-size:12px;color:var(--white);margin-bottom:2px}
+.drv-text{font-size:11px;color:var(--text2);line-height:1.55}
+.drv-badge{display:inline-block;margin-top:4px;background:rgba(201,168,76,.1);color:var(--gold);font-size:8px;letter-spacing:2px;text-transform:uppercase;padding:2px 8px}
+/* proj display */
+.proj-hero{text-align:center;padding:20px 16px 14px;background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.15)}
+.proj-label{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.proj-value{font-size:clamp(36px,4vw,52px);color:var(--gold);font-weight:300;letter-spacing:1px;line-height:1}
+.proj-gain{font-size:14px;color:var(--green);margin-top:6px}
+.proj-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pk{background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.1);padding:12px;text-align:center}
+.pkv{font-size:18px;color:var(--white);font-weight:300;margin-bottom:3px}
+.pkl{font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
+.rate-btns{display:flex;gap:8px}
+.rbtn{flex:1;border:1px solid rgba(201,168,76,.2);background:transparent;color:var(--text2);font-family:'Georgia',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:9px 4px;cursor:pointer;transition:all .2s}
+.rbtn.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.parking-pill{padding:10px 14px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.2);font-size:11.5px;color:var(--text2);line-height:1.7}
+.parking-pill strong{color:var(--gold)}
+
+/* ══════════════════════════════════════════
+   PAGE 5 · MARKET POSITIONING
+══════════════════════════════════════════ */
+#market{background:var(--bg2);padding-top:56px}
+.mkt-layout{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+.mkt-left{padding:28px 32px 24px 48px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(201,168,76,.08)}
+.mkt-right{padding:28px 48px 24px 32px;display:flex;flex-direction:column;justify-content:center}
+.clist{list-style:none;margin-top:16px}
+.ci{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ci:last-child{border-bottom:none}
+.ci-loc{font-size:12.5px;color:var(--text);width:160px;flex-shrink:0}
+.ci-bar{flex:1;margin:0 12px}
+.bar-bg{background:rgba(255,255,255,.06);height:3px;border-radius:2px}
+.bar-fill{height:3px;border-radius:2px;background:var(--gold)}
+.ci-p{font-size:13px;color:var(--white);white-space:nowrap;width:108px;text-align:right}
+.ci.hl .ci-loc,.ci.hl .ci-p{color:var(--gold)}
+.ci.hl .bar-fill{background:linear-gradient(90deg,var(--gold),var(--gold-l))}
+.mkt-note{margin-top:14px;padding:12px 16px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.18);font-size:12px;color:var(--text2);line-height:1.65}
+.mkt-note strong{color:var(--gold)}
+.chart-box{background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.1);padding:20px;flex:1;display:flex;flex-direction:column}
+.ct{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+
+/* ══════════════════════════════════════════
+   PAGE 6 · OBSERVATOIRE
+══════════════════════════════════════════ */
+#obs{background:var(--bg);padding-top:56px}
+.obs-layout{flex:1;display:flex;flex-direction:column;padding:22px 48px 16px;gap:10px;overflow:hidden}
+.obs-top{display:flex;justify-content:space-between;align-items:center}
+.obs-leg{display:flex;gap:14px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2)}
+.ld{width:9px;height:9px;border-radius:50%}
+.obs-chart{background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.1);padding:16px 20px;flex:1;min-height:0}
+.obs-chart canvas{max-height:100%!important}
+.obs-src{font-size:10px;color:var(--text2);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex-shrink:0}
+.kpi{padding:14px;background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.1);text-align:center}
+.kv{font-size:19px;color:var(--white);margin-bottom:4px}
+.kv.up{color:var(--green)}.kv.dn{color:var(--red)}
+.kl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
+.obs-readout{padding:14px 18px;background:rgba(201,168,76,.05);border-left:3px solid var(--gold);font-size:12.5px;color:var(--text2);line-height:1.7;flex-shrink:0}
+.obs-readout strong{color:var(--gold)}
+
+/* ══════════════════════════════════════════
+   PAGE 7 · GROWTH
+══════════════════════════════════════════ */
+#growth{background:var(--bg2);padding-top:56px}
+.gr-layout{flex:1;display:flex;flex-direction:column;padding:20px 48px 16px;gap:16px;overflow:hidden}
+.gr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1;overflow:hidden}
+.gc{background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.1);padding:20px 22px;display:flex;flex-direction:column;transition:border-color .25s}
+.gc:hover{border-color:var(--gold)}
+.gi{font-size:26px;margin-bottom:10px}
+.gt{font-size:14px;color:var(--white);margin-bottom:7px}
+.gp{font-size:12.5px;color:var(--text2);line-height:1.65;flex:1}
+.gb{display:inline-block;margin-top:10px;background:rgba(201,168,76,.1);color:var(--gold);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px}
+
+/* ══════════════════════════════════════════
+   PAGE 8 · TRAIN
+══════════════════════════════════════════ */
+#train{background:var(--bg);padding-top:56px}
+.train-layout{flex:1;display:flex;flex-direction:column;padding:22px 48px 16px;gap:16px;overflow:hidden}
+.train-map{
+  background:linear-gradient(135deg,rgba(13,14,26,.96) 0%,rgba(13,14,26,.8) 100%),
+  url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1200&q=70') center/cover;
+  border:1px solid rgba(201,168,76,.14);padding:28px 36px;flex-shrink:0;
+}
+.stations{display:flex;align-items:center}
+.sta{display:flex;flex-direction:column;align-items:center;text-align:center}
+.std{width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid var(--bg);margin-bottom:8px}
+.std.o{width:18px;height:18px;background:var(--white)}
+.std.d{width:18px;height:18px;background:var(--gold)}
+.stn{font-size:12px;color:var(--white);margin-bottom:2px}
+.stt{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.con{flex:1;min-width:50px;display:flex;flex-direction:column;align-items:center;padding-bottom:22px;position:relative}
+.cline{width:100%;height:2px;background:linear-gradient(90deg,var(--gold-d),var(--gold))}
+.ctbadge{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);font-size:10px;letter-spacing:2px;padding:3px 10px;white-space:nowrap}
+.tcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1;min-height:0}
+.tc{background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.1);padding:20px;text-align:center;display:flex;flex-direction:column;justify-content:center;transition:all .25s}
+.tc:hover{border-color:var(--gold);background:rgba(201,168,76,.04)}
+.tcd{font-size:15px;color:var(--white);margin-bottom:4px}
+.tct{font-size:40px;color:var(--gold);font-weight:300;line-height:1;margin:10px 0 4px}
+.tcu{font-size:12px;color:var(--text2);margin-bottom:10px}
+.tcs{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);border-top:1px solid rgba(255,255,255,.06);padding-top:10px;line-height:1.7}
+.train-free{text-align:center;font-size:12.5px;color:var(--text2);font-style:italic;flex-shrink:0}
+.train-free strong{color:var(--gold)}
+
+/* ══════════════════════════════════════════
+   FOOTER PAGE
+══════════════════════════════════════════ */
+#footer{background:var(--bg2);padding-top:56px;border-top:1px solid rgba(201,168,76,.1)}
+.ft-layout{flex:1;display:flex;flex-direction:column;padding:28px 48px 20px}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;flex:1}
+.ft-brand{color:var(--gold);font-size:16px;margin-bottom:12px;letter-spacing:2px}
+.ft-desc{font-size:12.5px;color:var(--text2);line-height:1.8}
+.fth{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.ft-col a{display:block;font-size:12.5px;color:var(--text2);text-decoration:none;margin-bottom:8px;transition:color .2s}
+.ft-col a:hover{color:var(--gold)}
+.ft-bot{border-top:1px solid rgba(255,255,255,.05);padding-top:16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.ft-bot p{font-size:10.5px;color:var(--text2)}
+.gold-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:880px){
+  nav{padding:12px 20px}
+  .nav-links{display:none}
+  .hero-body{padding:0 0 52px 24px}
+  .prop-wrap,.rend-layout,.mkt-layout,.gr-grid,.tcards,.ft-grid{grid-template-columns:1fr}
+  .prop-photos{display:none}
+  .c,.obs-layout,.train-layout,.gr-layout,.ft-layout{padding-left:22px;padding-right:22px}
+  .rend-left,.rend-right,.mkt-left,.mkt-right,.vt-head,.mp-frame,.mp-cap{padding-left:22px;padding-right:22px}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-logo">Résidence MALO · Heisdorf</div>
+  <div class="nav-links">
+    <a href="#property" onclick="goPage(1)">Property</a>
+    <a href="#virtual" onclick="goPage(2)">Tour 3D</a>
+    <a href="#patrimoine" onclick="goPage(3)">Patrimoine</a>
+    <a href="#market" onclick="goPage(4)">Market</a>
+    <a href="#obs" onclick="goPage(5)">Statistics</a>
+    <a href="#train" onclick="goPage(7)">Train</a>
+  </div>
+  <a class="nav-cta" href="https://www.athome.lu/vente/appartement/heisdorf/id-9037221.html" target="_blank">View Listing ↗</a>
+</nav>
+
+<div id="app">
+
+<!-- ════════════════ PAGE 1 · HERO ════════════════ -->
+<div class="page" id="hero">
+  <div class="gtrack" id="gt">
+    <div class="gslide on">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/9c87e51d03a82a3566e23c32145a23b6e353132f.jpg" alt="Terrace view"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/840b7e2e02adcacf52ebbad503cfd7188296d844.jpg" alt="Kitchen"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/33212f9fca5969e12068ae868042d9756c429357.jpg" alt="Living room"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/856f555ae29a518a642246511eb3ad708e4334f3.jpg" alt="Bathroom"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/78ae99974bf32329e049a93fe7fe5e40cdf7ffc6.jpg" alt="Shower room"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/a98099f4021080524cf39efccf66d1ed466fb024.jpg" alt="Bedroom"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/f3543e56c12cd7c5cefac0738366172d607c04ba.jpg" alt="Guest WC"/>
+      <div class="hovl"></div>
+    </div>
+    <div class="gslide">
+      <img src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/d0960770c73c66d270d69329acd716df9d4070b8.jpg" alt="Exterior"/>
+      <div class="hovl"></div>
+    </div>
+  </div>
+  <div class="garr lft" onclick="moveG(-1)">‹</div>
+  <div class="garr rgt" onclick="moveG(1)">›</div>
+  <div class="gdots" id="gdots"></div>
+  <div class="hero-body">
+    <div class="hero-ey">INOWAI Residential · Commune de Steinsel · Grand-Duché de Luxembourg</div>
+    <h1>Résidence <em>MALO</em><br>Heisdorf</h1>
+    <div class="hero-addr">10 Rue du Cimetière · L-7313 Heisdorf</div>
+    <div class="hero-price"><sup>€ </sup>950 000</div>
+    <div class="brow">
+      <button class="btn-g" onclick="goPage(1)">Discover ↓</button>
+      <button class="btn-o" onclick="goPage(2)">Virtual Tour 3D ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 2 · PROPERTY ════════════════ -->
+<div class="page" id="property" style="padding-top:56px">
+  <div class="prop-wrap" style="flex:1;display:flex;overflow:hidden">
+    <div class="prop-photos">
+      <img id="propMainImg" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/33212f9fca5969e12068ae868042d9756c429357.jpg" alt="Living room"/>
+      <div class="prop-en">Class A · NZEB</div>
+      <div class="prop-yr">2022 · New Build</div>
+      <div class="prop-photos-mini">
+        <img class="prop-mini-img on" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/33212f9fca5969e12068ae868042d9756c429357.jpg" onclick="setMainImg(this)"/>
+        <img class="prop-mini-img" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/840b7e2e02adcacf52ebbad503cfd7188296d844.jpg" onclick="setMainImg(this)"/>
+        <img class="prop-mini-img" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/856f555ae29a518a642246511eb3ad708e4334f3.jpg" onclick="setMainImg(this)"/>
+        <img class="prop-mini-img" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/78ae99974bf32329e049a93fe7fe5e40cdf7ffc6.jpg" onclick="setMainImg(this)"/>
+        <img class="prop-mini-img" src="https://i1.static.athome.eu/images/annonces2/image_/5a/5e/98/d0960770c73c66d270d69329acd716df9d4070b8.jpg" onclick="setMainImg(this)"/>
+      </div>
+    </div>
+    <div class="prop-info">
+      <div>
+        <div class="eyebrow">The Property</div>
+        <h2>Résidence MALO<br><em>10 Rue du Cimetière</em></h2>
+        <div class="gline"></div>
+        <p class="sub" style="font-size:12.5px">INOWAI Residential presents this luminous 1-bedroom apartment of 77 m² on the 2nd floor of the brand-new Résidence MALO. The open living area opens onto a <strong style="color:var(--white)">29 m² south-facing terrace</strong> via two large sliding doors. Premium kitchen with island, shower room, office/dressing, separate WC, cellar + <strong style="color:var(--white)">2 closed indoor parking boxes</strong>.</p>
+      </div>
+      <div class="surf-note">
+        <strong>Weighted surface:</strong> 77 m² interior + terrace (20m² × 40% + 9m² × 30%) = <strong>87.7 m² total</strong> · Deduct 2 parking boxes (2 × €40,000) → apartment at <strong>€870,000</strong> · <strong>€9,921/m²</strong> — exactly at new-build market
+      </div>
+      <div class="spec-g">
+        <div class="sp"><span class="sp-k">Total price</span><span class="sp-v">€ 950 000</span></div>
+        <div class="sp"><span class="sp-k">Apt. price / weighted m²</span><span class="sp-v">€ 9 921</span></div>
+        <div class="sp"><span class="sp-k">Interior surface</span><span class="sp-v">77 m²</span></div>
+        <div class="sp"><span class="sp-k">Terrace · South</span><span class="sp-v">29 m²</span></div>
+        <div class="sp"><span class="sp-k">Floor · Lift</span><span class="sp-v">2nd · Yes</span></div>
+        <div class="sp"><span class="sp-k">Parking</span><span class="sp-v">2 × box fermé</span></div>
+        <div class="sp"><span class="sp-k">Energy / Thermal</span><span class="sp-v">A / A</span></div>
+        <div class="sp"><span class="sp-k">Monthly charges</span><span class="sp-v">€ 200</span></div>
+        <div class="sp"><span class="sp-k">Year built</span><span class="sp-v">2022</span></div>
+        <div class="sp"><span class="sp-k">Available</span><span class="sp-v">Immediately</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">New Build</span><span class="tag">South Terrace</span>
+        <span class="tag">Double Parking</span><span class="tag">Cellar</span>
+        <span class="tag">Class A Energy</span><span class="tag">Train 3 min walk</span>
+        <span class="tag">INOWAI Exclusive</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 3 · VIRTUAL TOUR ════════════════ -->
+<div class="page" id="virtual">
+  <div class="vt-head" style="flex-shrink:0;margin-top:56px">
+    <div class="vt-title">
+      <div class="eyebrow" style="margin-bottom:6px">3D Virtual Tour · Matterport</div>
+      <h2 style="font-size:clamp(18px,2.2vw,28px)">Explore Every Room <em>in Full 3D</em></h2>
+    </div>
+    <a class="btn-o" href="https://discover.matterport.com/space/PRtYhKkSMPQ" target="_blank" style="flex-shrink:0">Full Screen ↗</a>
+  </div>
+  <div class="mp-frame" style="flex:1;margin-top:10px">
+    <iframe src="https://my.matterport.com/show/?m=PRtYhKkSMPQ&brand=0&mls=1&help=0" allow="xr-spatial-tracking" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div class="mp-cap" style="padding:10px 0 14px">
+    Matterport Space PRtYhKkSMPQ · <a href="https://discover.matterport.com/space/PRtYhKkSMPQ" target="_blank">discover.matterport.com ↗</a>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 4 · PATRIMOINE BUILDER ════════════════ -->
+<div class="page" id="patrimoine">
+  <div style="padding:66px 48px 0;flex-shrink:0">
+    <div class="eyebrow">Capital Appreciation</div>
+    <h2 style="font-size:clamp(18px,2vw,28px)">Patrimoine Builder · <em>Steinsel 2025–2035</em></h2>
+  </div>
+  <div class="pat-layout">
+    <div class="pat-left">
+      <div class="parking-pill">
+        <strong>The real entry price:</strong> Total €950,000 − 2 parking (2 × €40k) = <strong>€870,000</strong> for the apartment · <strong>€9,921/m²</strong> weighted — exactly at the 2025 new-build market rate. The parking is included at fair value.
+      </div>
+      <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:4px 0 2px">Why Steinsel compounds wealth</div>
+      <div class="driver">
+        <div class="drv-icon">🚆</div>
+        <div class="drv-body">
+          <div class="drv-title">Kirchberg in 5 minutes</div>
+          <div class="drv-text">Direct CFL Line 10. Tram K2A (2027) amplifies demand for this corridor. Proximity to EU institutions = permanent high-income tenant & buyer base.</div>
+          <span class="drv-badge">+45% in 5 years 2017–2022</span>
+        </div>
+      </div>
+      <div class="driver">
+        <div class="drv-icon">🏗️</div>
+        <div class="drv-body">
+          <div class="drv-title">Controlled supply — permanent scarcity</div>
+          <div class="drv-text">Steinsel's PAG (master plan) restricts dense construction. MALO is one of the last new-build residences in Heisdorf for years. Supply stays tight while demand grows +10,000 residents/year nationally.</div>
+          <span class="drv-badge">102 communes · Steinsel top 3 most expensive</span>
+        </div>
+      </div>
+      <div class="driver">
+        <div class="drv-icon">📊</div>
+        <div class="drv-body">
+          <div class="drv-title">Buying at the bottom of the cycle</div>
+          <div class="drv-text">−8% correction vs −16% nationally. Transactions surged +49% in 2024. ECB rates declining. Entry in 2025 = maximum upside before next appreciation cycle.</div>
+          <span class="drv-badge">Recovery already underway</span>
+        </div>
+      </div>
+      <div class="driver">
+        <div class="drv-icon">⚡</div>
+        <div class="drv-body">
+          <div class="drv-title">Class A · future-proof asset</div>
+          <div class="drv-text">EU taxonomy tightening. D/E-rated apartments will require costly retrofits. This 2022 NZEB build faces zero risk of energy obsolescence — a growing premium over time.</div>
+          <span class="drv-badge">No retrofit cost ever</span>
+        </div>
+      </div>
+    </div>
+    <div class="pat-right">
+      <div class="proj-hero">
+        <div class="proj-label">Projected value in <span id="pat-yr-lbl" style="color:var(--gold)">10</span> years</div>
+        <div class="proj-value" id="pat-proj">€ 1 483 940</div>
+        <div class="proj-gain" id="pat-gain">+€ 533 940 · +56.2%</div>
+      </div>
+      <div>
+        <div class="fl">Time horizon: <span id="pat-yr-disp" style="color:var(--gold)">10 years</span></div>
+        <input type="range" id="pat-yr" min="1" max="20" value="10" step="1" oninput="updatePat()"/>
+        <div class="slbls"><span>1 year</span><span>20 years</span></div>
+      </div>
+      <div>
+        <div class="fl">Annual appreciation scenario</div>
+        <div class="rate-btns">
+          <button class="rbtn" onclick="setRate(3,this)">3% — Conservative</button>
+          <button class="rbtn on" onclick="setRate(4.5,this)">4.5% — Historical ★</button>
+          <button class="rbtn" onclick="setRate(7,this)">7% — Optimistic</button>
+        </div>
+      </div>
+      <div class="proj-kpis">
+        <div class="pk"><div class="pkv" id="pat-v2">€1.48M</div><div class="pkl">Projected value</div></div>
+        <div class="pk"><div class="pkv up" id="pat-g2">+€534K</div><div class="pkl">Total gain</div></div>
+        <div class="pk"><div class="pkv up" id="pat-a2">+€53K</div><div class="pkl">Avg gain / year</div></div>
+      </div>
+      <div style="flex:1;min-height:0;background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.08);padding:12px 16px">
+        <canvas id="patc"></canvas>
+      </div>
+      <div style="font-size:10px;color:var(--text2);text-align:center">Based on Steinsel historical appreciation · Observatoire de l'Habitat · For illustration only</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 5 · MARKET ════════════════ -->
+<div class="page" id="market">
+  <div class="mkt-layout" style="padding-top:56px;flex:1">
+    <div class="mkt-left">
+      <div class="eyebrow">Market Intelligence</div>
+      <h2 style="font-size:clamp(18px,2vw,28px)">Market Positioning</h2>
+      <div class="gline" style="margin:10px 0 14px"></div>
+      <p class="sub" style="font-size:12.5px">Deduct 2 parking boxes (2 × €40,000) and the apartment stands at <strong style="color:var(--white)">€9,921/m²</strong> — precisely at the 2025 new-build market rate for Steinsel. The double parking is priced at fair market value; you are not paying a premium for the apartment itself.</p>
+      <div class="mkt-note">
+        <strong>New builds vs. old stock:</strong> New-build premium in Steinsel is typically +20–25% over existing stock. At <strong>€9,921/m²</strong> (apartment only), Résidence MALO is priced at the new-build market — not above it. Zone old-stock avg: <strong>€8,200/m²</strong> · New builds: <strong>€9,800–10,500/m²</strong>.
+      </div>
+      <ul class="clist">
+        <li class="ci"><span class="ci-loc">Kirchberg (new)</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div></div><span class="ci-p">€ 13 800/m²</span></li>
+        <li class="ci hl"><span class="ci-loc">✦ This apt. (excl. pkg)</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:72%"></div></div></div><span class="ci-p">€ 9 921/m²</span></li>
+        <li class="ci"><span class="ci-loc">Steinsel new builds</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:71%"></div></div></div><span class="ci-p">€ 9 800–10 500</span></li>
+        <li class="ci"><span class="ci-loc">Steinsel avg '24</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:61%"></div></div></div><span class="ci-p">€ 9 179/m²</span></li>
+        <li class="ci"><span class="ci-loc">Zone avg (old stock)</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:59%"></div></div></div><span class="ci-p">€ 8 200/m²</span></li>
+        <li class="ci"><span class="ci-loc">National avg '24</span><div class="ci-bar"><div class="bar-bg"><div class="bar-fill" style="width:55%"></div></div></div><span class="ci-p">€ 8 150/m²</span></li>
+      </ul>
+    </div>
+    <div class="mkt-right">
+      <div class="chart-box">
+        <div class="ct">Price per m² · Comparable Listings near Heisdorf</div>
+        <div style="flex:1;min-height:0"><canvas id="mc"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 6 · OBSERVATOIRE ════════════════ -->
+<div class="page" id="obs">
+  <div class="obs-layout" style="padding-top:70px">
+    <div class="obs-top">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">Observatoire de l'Habitat</div>
+        <h2 style="font-size:clamp(16px,2vw,26px)">Price Evolution · Steinsel <em>2017–2025</em></h2>
+      </div>
+      <div class="obs-leg">
+        <div class="leg"><div class="ld" style="background:var(--gold)"></div>New builds</div>
+        <div class="leg"><div class="ld" style="background:#e8d08a;opacity:.7"></div>Old stock</div>
+        <div class="leg"><div class="ld" style="background:#5b8dee"></div>National avg</div>
+        <div class="leg"><div class="ld" style="background:#52c07a"></div>Transactions</div>
+      </div>
+    </div>
+    <div class="obs-chart"><canvas id="oc"></canvas></div>
+    <div class="obs-src">Source: Observatoire de l'Habitat · Ministère du Logement · STATEC · data.public.lu · atHome.lu</div>
+    <div class="kpis">
+      <div class="kpi"><div class="kv">€ 8 837<span style="font-size:11px;color:var(--text2)">/m²</span></div><div class="kl">Zone Avg 2025</div></div>
+      <div class="kpi"><div class="kv up">+63%</div><div class="kl">Since 2017</div></div>
+      <div class="kpi"><div class="kv dn">−1.63%</div><div class="kl">12-Month Change</div></div>
+      <div class="kpi"><div class="kv up">+49%</div><div class="kl">Transactions 2024</div></div>
+    </div>
+    <div class="obs-readout">
+      New builds in Steinsel peaked at <strong>~€11,500/m²</strong> in 2022 and now stabilise around <strong>€10,500/m²</strong> — a mild correction. Old stock corrected harder (−18%). Résidence MALO at <strong>€9,921/m²</strong> (apartment, excl. parking) sits <em>below</em> the current new-build line — confirming fair entry. Transactions surged <strong>+49% in 2024</strong>: the recovery cycle has begun.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 7 · GROWTH ════════════════ -->
+<div class="page" id="growth">
+  <div class="gr-layout" style="padding-top:68px">
+    <div>
+      <div class="eyebrow">Strategic Advantages</div>
+      <h2 style="font-size:clamp(16px,2vw,26px)">Why Steinsel is a <em>Long-Term Value</em></h2>
+    </div>
+    <div class="gr-grid">
+      <div class="gc"><div class="gi">🏙️</div><div class="gt">Direct Train to Kirchberg</div><div class="gp">5 min by CFL train to Pfaffenthal-Kirchberg — EU institutions, BNP Paribas HQ, Philharmonie, MUDAM. Heisdorf station is a 3-min walk.</div><span class="gb">5 MIN TO KIRCHBERG</span></div>
+      <div class="gc"><div class="gi">📈</div><div class="gt">Structural Housing Shortage</div><div class="gp">Luxembourg grows by 10,000+ residents/year, projected to reach 1 million by 2050. Steinsel's PAG limits new construction — permanent supply scarcity.</div><span class="gb">CONTROLLED SUPPLY</span></div>
+      <div class="gc"><div class="gi">⚡</div><div class="gt">Class A · Future-Proof</div><div class="gp">EU energy tightening rules make Class A certification increasingly mandatory. This 2022 NZEB build is exempt from retrofits and commands premium rents.</div><span class="gb">EU COMPLIANT</span></div>
+      <div class="gc"><div class="gi">📊</div><div class="gt">Market Recovery Entry</div><div class="gp">Correction is over. Transactions surged +49% in 2024. ECB rates declining. 2025 is an optimal entry point before the recovery cycle takes hold.</div><span class="gb">BUY AT THE BOTTOM</span></div>
+      <div class="gc"><div class="gi">🌿</div><div class="gt">Village Life · Green Setting</div><div class="gp">Top-rated schools, Alzette valley paths, proximity to Kirchberg sports complex. Year-round rental demand from high-income professionals.</div><span class="gb">PREMIER COMMUNE</span></div>
+      <div class="gc"><div class="gi">🆓</div><div class="gt">Free Public Transport</div><div class="gp">Luxembourg: world's only country with entirely free public transport. Train, bus, tram — zero cost. Station 3 min walk makes this an exceptional tenant amenity.</div><span class="gb">FREE TRANSPORT</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 8 · TRAIN ════════════════ -->
+<div class="page" id="train">
+  <div class="train-layout" style="padding-top:70px">
+    <div>
+      <div class="eyebrow">CFL Rail · Line 10</div>
+      <h2 style="font-size:clamp(16px,2vw,26px)">Heisdorf Station · <em>3-Min Walk · Free & Direct</em></h2>
+    </div>
+    <div class="train-map">
+      <div class="stations">
+        <div class="sta"><div class="std o"></div><div class="stn">Heisdorf</div><div class="stt">Résidence MALO</div></div>
+        <div class="con"><div class="cline"></div><div class="ctbadge">2 min</div></div>
+        <div class="sta"><div class="std"></div><div class="stn">Walferdange</div><div class="stt">CFL Stop</div></div>
+        <div class="con"><div class="cline"></div><div class="ctbadge">2 min</div></div>
+        <div class="sta"><div class="std"></div><div class="stn">Dommeldange</div><div class="stt">CFL Stop</div></div>
+        <div class="con"><div class="cline"></div><div class="ctbadge">3 min</div></div>
+        <div class="sta"><div class="std"></div><div class="stn">Pfaffenthal-<br>Kirchberg</div><div class="stt">EU Quarter</div></div>
+        <div class="con"><div class="cline"></div><div class="ctbadge">3 min</div></div>
+        <div class="sta"><div class="std d"></div><div class="stn">Luxembourg<br>Gare</div><div class="stt">City Centre</div></div>
+      </div>
+      <p style="margin-top:16px;font-size:12px;color:var(--text2)">Line 10 · Every <strong style="color:var(--gold)">20 minutes</strong> · 05:00–00:30 · <strong style="color:var(--gold)">Free</strong> nationwide</p>
+    </div>
+    <div class="tcards">
+      <div class="tc"><div class="tcd">Pfaffenthal · Kirchberg</div><div class="tct">5</div><div class="tcu">minutes by train</div><div class="tcs">EU Institutions · BNP HQ<br>Philharmonie · MUDAM · Coque</div></div>
+      <div class="tc"><div class="tcd">Luxembourg Gare</div><div class="tct">10</div><div class="tcu">minutes by train</div><div class="tcs">City Centre · Shopping<br>All International Connections</div></div>
+      <div class="tc"><div class="tcd">Place d'Armes</div><div class="tct">12</div><div class="tcu">minutes total</div><div class="tcs">Train + 2 min walk from Gare<br>UNESCO Old Town</div></div>
+    </div>
+    <div class="train-free">Luxembourg offers <strong>free nationwide public transport</strong> — the world's first and only country to do so.</div>
+  </div>
+</div>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<div class="page" id="footer">
+  <div class="ft-layout">
+    <div class="gold-line" style="margin-bottom:20px"></div>
+    <div class="ft-grid">
+      <div>
+        <div class="ft-brand">RÉSIDENCE MALO · HEISDORF</div>
+        <p class="ft-desc">10 Rue du Cimetière · L-7313 Heisdorf · Commune de Steinsel<br>Marketed exclusively by INOWAI Residential S.A.<br>atHome Reference: 9037221 · Agency Ref: 7004</p>
+        <p style="margin-top:12px;font-size:11px;color:var(--text2)">Weighted surface: 87.7 m² (77 m² + 10.7 m² terrace equivalent) · 2 parking boxes: 2 × €40,000<br>Apt. price / weighted m²: €9,921 (excl. parking) · Data: Observatoire de l'Habitat · STATEC · atHome.lu · CFL</p>
+      </div>
+      <div class="ft-col">
+        <div class="fth">Navigate</div>
+        <a href="#hero" onclick="goPage(0)">Hero Gallery</a>
+        <a href="#property" onclick="goPage(1)">The Property</a>
+        <a href="#virtual" onclick="goPage(2)">Virtual Tour 3D</a>
+        <a href="#patrimoine" onclick="goPage(3)">Patrimoine Builder</a>
+        <a href="#market" onclick="goPage(4)">Market Data</a>
+        <a href="#obs" onclick="goPage(5)">Statistics</a>
+        <a href="#growth" onclick="goPage(6)">Growth</a>
+        <a href="#train" onclick="goPage(7)">Train</a>
+      </div>
+      <div class="ft-col">
+        <div class="fth">Links</div>
+        <a href="https://www.athome.lu/vente/appartement/heisdorf/id-9037221.html" target="_blank">atHome Listing →</a>
+        <a href="https://discover.matterport.com/space/PRtYhKkSMPQ" target="_blank">Matterport Tour →</a>
+        <a href="https://logement.public.lu/fr/observatoire-habitat/prix-de-vente.html" target="_blank">Observatoire Habitat →</a>
+        <a href="https://www.cfl.lu/en-gb/timetable" target="_blank">CFL Timetable →</a>
+        <a href="https://www.steinsel.lu" target="_blank">Commune de Steinsel →</a>
+        <a href="https://www.inowai.com" target="_blank">INOWAI Residential →</a>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <p>© 2025 · Exclusive Property Report · 10 Rue du Cimetière · L-7313 Heisdorf · atHome #9037221</p>
+      <p>Q1 2026 · For informational purposes only</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+/* ══════ GALLERY ══════ */
+const slides=document.querySelectorAll('.gslide');
+const dotsW=document.getElementById('gdots');
+let cur=0,gTimer;
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='gdot'+(i===0?' on':'');
+  d.onclick=()=>goSlide(i);
+  dotsW.appendChild(d);
+});
+function goSlide(n){
+  slides[cur].classList.remove('on');dotsW.children[cur].classList.remove('on');
+  cur=(n+slides.length)%slides.length;
+  slides[cur].classList.add('on');dotsW.children[cur].classList.add('on');
+  document.getElementById('gt').style.transform=`translateX(-${cur*100}%)`;
+  resetGTimer();
+}
+function moveG(d){goSlide(cur+d);}
+function resetGTimer(){clearInterval(gTimer);gTimer=setInterval(()=>goSlide(cur+1),5500);}
+resetGTimer();
+
+/* ══════ MINI PHOTO SWITCHER ══════ */
+function setMainImg(el){
+  document.getElementById('propMainImg').src=el.src;
+  document.querySelectorAll('.prop-mini-img').forEach(i=>i.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ══════ PAGE NAVIGATION ══════ */
+const pages=['hero','property','virtual','patrimoine','market','obs','growth','train','footer'];
+function goPage(n){
+  const el=document.getElementById(pages[n]);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+// also prevent nav links from scrolling the document directly
+document.querySelectorAll('nav a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();});
+});
+
+/* ══════ PATRIMOINE BUILDER ══════ */
+let patRate=4.5,patInst=null;
+function fmtM(v){
+  if(v>=1000000)return '€ '+(v/1000000).toFixed(3).replace('.',',').replace(/,?0+$/,'')+' M';
+  return '€ '+Math.round(v).toLocaleString('fr-LU');
+}
+function fmtK(v){return (v>=0?'+':'')+Math.round(v/1000).toLocaleString('fr-LU')+'K';}
+function setRate(r,btn){
+  patRate=r;
+  document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  updatePat();
+}
+function updatePat(){
+  const yr=parseInt(document.getElementById('pat-yr').value)||10;
+  const el=document.getElementById('pat-yr');
+  const mn=parseFloat(el.min),mx=parseFloat(el.max);
+  el.style.setProperty('--pct',((yr-mn)/(mx-mn)*100)+'%');
+  document.getElementById('pat-yr-lbl').textContent=yr;
+  document.getElementById('pat-yr-disp').textContent=yr+' year'+(yr>1?'s':'');
+  const base=950000,proj=base*Math.pow(1+patRate/100,yr);
+  const gain=proj-base,pct=((gain/base)*100).toFixed(1);
+  document.getElementById('pat-proj').textContent='€ '+Math.round(proj).toLocaleString('fr-LU');
+  document.getElementById('pat-gain').textContent=(gain>=0?'+':'')+fmtK(gain)+' · '+(gain>=0?'+':'')+pct+'%';
+  document.getElementById('pat-v2').textContent=proj>=1e6?'€'+(proj/1e6).toFixed(2)+'M':'€'+Math.round(proj/1000)+'K';
+  document.getElementById('pat-g2').textContent=fmtK(gain);
+  document.getElementById('pat-a2').textContent=fmtK(gain/yr)+'/yr';
+  // chart
+  const labels=[],vals=[];
+  for(let i=0;i<=yr;i++){labels.push(2025+i);vals.push(Math.round(base*Math.pow(1+patRate/100,i)));}
+  if(patInst)patInst.destroy();
+  patInst=new Chart(document.getElementById('patc').getContext('2d'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Property value',data:vals,borderColor:'#c9a84c',backgroundColor:'rgba(201,168,76,.1)',borderWidth:2.5,fill:true,tension:.35,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:'#c9a84c'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' €'+Math.round(c.parsed.y).toLocaleString('fr-LU')}}},scales:{x:{ticks:{color:'#9b9280',font:{size:9},maxTicksLimit:8},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#9b9280',font:{size:9},callback:v=>'€'+(v/1000).toFixed(0)+'K'},grid:{color:'rgba(255,255,255,.04)'}}}}
+  });
+}
+
+/* ══════ MARKET CHART ══════ */
+function buildMkt(){
+  const ctx=document.getElementById('mc');
+  if(!ctx)return;
+  new Chart(ctx.getContext('2d'),{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Similar listings',data:[{x:83,y:741576},{x:83.5,y:875770},{x:136,y:1075739},{x:68.8,y:650000},{x:90,y:810000},{x:95,y:899000},{x:110,y:980000},{x:78,y:720000}],backgroundColor:'rgba(201,168,76,.25)',borderColor:'rgba(201,168,76,.55)',pointRadius:6,pointHoverRadius:9},
+      {label:'This property (87.7m² weighted)',data:[{x:87.7,y:950000}],backgroundColor:'#c9a84c',borderColor:'#fff',pointRadius:10,pointHoverRadius:13,borderWidth:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9b9280',font:{size:10}}},tooltip:{callbacks:{label:c=>{const d=c.raw;return ` ${d.x}m² · €${Math.round(d.y/1000)}K · €${Math.round(d.y/d.x).toLocaleString()}/m²`}}}},scales:{x:{title:{display:true,text:'Surface (m²)',color:'#9b9280',font:{size:10}},ticks:{color:'#9b9280',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},y:{title:{display:true,text:'Price (€)',color:'#9b9280',font:{size:10}},ticks:{color:'#9b9280',font:{size:10},callback:v=>'€'+(v/1000).toFixed(0)+'K'},grid:{color:'rgba(255,255,255,.04)'}}}}
+  });
+}
+
+/* ══════ OBSERVATOIRE CHART ══════ */
+function buildObs(){
+  const ctx=document.getElementById('oc');
+  if(!ctx)return;
+  // New build data (construction premium ~20-25% over old stock)
+  const newBuilds=[6200,7050,8100,9200,10400,11500,10900,10250,10500];
+  // Old/existing stock
+  const oldStock=[4700,5300,6150,6850,7750,8600,8550,8200,8450];
+  // National avg
+  const natAvg=[4600,5200,5950,6700,7700,8450,8050,7620,7850];
+  // Transactions index
+  const txVol=[52,58,68,80,94,88,46,68,85];
+
+  new Chart(ctx.getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+      datasets:[
+        {type:'line',label:'New builds',data:newBuilds,borderColor:'#c9a84c',backgroundColor:'rgba(201,168,76,.07)',borderWidth:2.5,fill:true,tension:.38,pointBackgroundColor:(ctx2)=>{
+          // Highlight 2025 point (index 8) as "this property" entry point
+          return ctx2.dataIndex===8?'#fff':'#c9a84c';
+        },pointRadius:(ctx2)=>ctx2.dataIndex===8?7:4,pointStyle:(ctx2)=>ctx2.dataIndex===8?'star':'circle',yAxisID:'y'},
+        {type:'line',label:'Old stock',data:oldStock,borderColor:'rgba(232,208,138,.55)',backgroundColor:'transparent',borderWidth:1.5,fill:false,tension:.38,pointBackgroundColor:'rgba(232,208,138,.55)',pointRadius:3,borderDash:[4,3],yAxisID:'y'},
+        {type:'line',label:'National avg',data:natAvg,borderColor:'#5b8dee',backgroundColor:'transparent',borderWidth:1.5,fill:false,tension:.38,pointBackgroundColor:'#5b8dee',pointRadius:2,borderDash:[6,4],yAxisID:'y'},
+        {type:'bar',label:'Transactions',data:txVol,backgroundColor:'rgba(82,192,122,.14)',borderColor:'rgba(82,192,122,.4)',borderWidth:1,borderRadius:2,yAxisID:'y2'}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{color:'#9b9280',font:{size:9.5},boxWidth:9,padding:12}},
+        tooltip:{callbacks:{label:c=>c.datasetIndex===3?` Transactions: ${c.parsed.y}`:` ${c.dataset.label}: €${c.parsed.y.toLocaleString()}/m²`}},
+        annotation:{annotations:{}}
+      },
+      scales:{
+        x:{ticks:{color:'#9b9280',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{position:'left',title:{display:true,text:'€/m²',color:'#9b9280',font:{size:9}},ticks:{color:'#9b9280',font:{size:9.5},callback:v=>'€'+(v/1000).toFixed(1)+'K'},grid:{color:'rgba(255,255,255,.04)'},min:3500},
+        y2:{position:'right',title:{display:true,text:'Tx',color:'#52c07a',font:{size:9}},ticks:{color:'#52c07a',font:{size:9}},grid:{display:false},min:0,max:130}
+      }
+    }
+  });
+}
+
+/* ══════ INIT ══════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  // init patrimoine slider
+  const pyr=document.getElementById('pat-yr');
+  if(pyr){const v=parseFloat(pyr.value),mn=parseFloat(pyr.min),mx=parseFloat(pyr.max);pyr.style.setProperty('--pct',((v-mn)/(mx-mn)*100)+'%');}
+  updatePat();
+  buildMkt();
+  buildObs();
+});
+</script>
+</body>
+</html>
